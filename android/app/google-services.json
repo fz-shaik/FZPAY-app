@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "175124816599",
+    "project_id": "onlinepayment-1",
+    "storage_bucket": "onlinepayment-1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:175124816599:android:ac681d033785cfa3f2c692",
+        "android_client_info": {
+          "package_name": "com.shaik.appfz"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB89k99IavAITytsec_skjnLPKiJyLTkp4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
