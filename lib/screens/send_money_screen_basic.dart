@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart'; // Added for better image loading
 import '../services/image_cache_service.dart'; // Import image cache service
-import 'send_money_screen.dart'; // Import the detailed screen
+
+import 'send_money_details_screen.dart';
 
 class SendMoneyScreen extends StatefulWidget {
   const SendMoneyScreen({super.key});
@@ -89,6 +89,16 @@ class _SendMoneyScreenState extends State<SendMoneyScreen> {
     },
   ];
 
+  // List of random users for non-contact payments
+  final List<Map<String, String>> _randomUsers = [
+    {'name': 'Rahul Sharma', 'avatar': 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png'},
+    {'name': 'Priyanka Chopra', 'avatar': 'https://cdn-icons-png.flaticon.com/512/194/194938.png'},
+    {'name': 'Amit Patel', 'avatar': 'https://cdn-icons-png.flaticon.com/512/147/147144.png'},
+    {'name': 'Sneha Reddy', 'avatar': 'https://cdn-icons-png.flaticon.com/512/149/149071.png'},
+    {'name': 'Vikram Singh', 'avatar': 'https://cdn-icons-png.flaticon.com/512/168/168739.png'},
+    {'name': 'Anjali Gupta', 'avatar': 'https://cdn-icons-png.flaticon.com/512/194/194933.png'},
+  ];
+
   // Variable to hold the default contact when searching by 10-digit number
   Map<String, dynamic>? _defaultContact;
 
@@ -110,27 +120,43 @@ class _SendMoneyScreenState extends State<SendMoneyScreen> {
     super.dispose();
   }
 
-  // Function to handle search input changes
   void _onSearchChanged() {
     final query = _searchController.text.trim();
     
-    // Check if the query is exactly 10 digits
-    if (query.length == 10 && RegExp(r'^[0-9]+$').hasMatch(query)) {
-      // Create a default contact with the entered phone number
-      setState(() {
-        _defaultContact = {
-          'name': 'New Contact',
-          'phone': query,
-          'avatar': 'https://cdn-icons-png.flaticon.com/512/147/147144.png', // Default avatar
-          'bank': 'Unknown Bank',
-        };
-      });
-    } else if (query.isEmpty) {
-      // Clear the default contact when search is empty
-      setState(() {
+    // Check if the query is exactly 10 digits OR a UPI ID (contains @)
+    bool isPhoneNumber = query.length == 10 && RegExp(r'^[0-9]+$').hasMatch(query);
+    bool isUpiId = query.contains('@') && query.length > 3;
+
+    // Trigger rebuild for every change to ensure filteredContacts is updated
+    setState(() {
+      if (isPhoneNumber || isUpiId) {
+        // Check if contact already exists in _contacts
+        final existingContact = _contacts.firstWhere(
+          (c) {
+            final phone = c['phone'].replaceAll(RegExp(r'[^0-9]'), '');
+            return (isPhoneNumber && phone.endsWith(query)) || (isUpiId && c['name'].toLowerCase() == query.toLowerCase());
+          },
+          orElse: () => {},
+        );
+
+        if (existingContact.isEmpty) {
+          // Pick a random user profile based on the query (to keep it consistent)
+          final randomIdx = query.hashCode.abs() % _randomUsers.length;
+          final randomUser = _randomUsers[randomIdx];
+          
+          _defaultContact = {
+            'name': isUpiId ? query : randomUser['name'],
+            'phone': isPhoneNumber ? query : 'UPI ID: $query',
+            'avatar': randomUser['avatar'],
+            'bank': 'Available for UPI Payment',
+          };
+        } else {
+          _defaultContact = null;
+        }
+      } else {
         _defaultContact = null;
-      });
-    }
+      }
+    });
   }
 
   // Function to filter contacts based on search query
@@ -147,16 +173,11 @@ class _SendMoneyScreenState extends State<SendMoneyScreen> {
     }).toList();
   }
 
-  // Function to navigate to send money details screen
   void _navigateToSendMoneyScreen(Map<String, dynamic> contact) {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => SendMoneyDetailsScreen(
-          name: contact['name'],
-          phone: contact['phone'],
-          avatar: contact['avatar'],
-        ),
+        builder: (context) => SendMoneyDetailsScreen(contact: contact),
       ),
     );
   }
@@ -167,181 +188,182 @@ class _SendMoneyScreenState extends State<SendMoneyScreen> {
     final filteredContacts = _filterContacts(query);
     
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text('Send Money'),
+        title: const Text('Send Money', style: TextStyle(fontWeight: FontWeight.bold)),
         backgroundColor: const Color(0xFF1E3A8A),
+        elevation: 0,
         foregroundColor: Colors.white,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            // Search section
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: TextField(
-                controller: _searchController,
-                decoration: const InputDecoration(
-                  hintText: 'Search by name or phone number',
-                  prefixIcon: Icon(Icons.search),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(10)),
+      body: Column(
+        children: [
+          // Search box
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            color: const Color(0xFF1E3A8A),
+            child: TextField(
+              controller: _searchController,
+              autofocus: true,
+              style: const TextStyle(color: Colors.white),
+              decoration: InputDecoration(
+                hintText: 'Search name or mobile number',
+                hintStyle: TextStyle(color: Colors.white.withOpacity(0.7)),
+                prefixIcon: const Icon(Icons.search, color: Colors.white),
+                filled: true,
+                fillColor: Colors.white.withOpacity(0.2),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(30),
+                  borderSide: BorderSide.none,
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(30),
+                  borderSide: const BorderSide(color: Colors.white, width: 2),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(30),
+                  borderSide: BorderSide(color: Colors.white.withOpacity(0.3), width: 1),
+                ),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              ),
+              cursorColor: Colors.white,
+              cursorWidth: 2,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (value) {
+                if (_defaultContact != null) {
+                  _navigateToSendMoneyScreen(_defaultContact!);
+                } else if (filteredContacts.length == 1) {
+                  _navigateToSendMoneyScreen(filteredContacts.first);
+                }
+              },
+            ),
+          ),
+          
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              children: [
+                // New Number Detected
+                if (_defaultContact != null) ...[
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    child: Text(
+                      'START PAYMENT TO',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.grey,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                  ),
+                  ListTile(
+                    onTap: () => _navigateToSendMoneyScreen(_defaultContact!),
+                    mouseCursor: SystemMouseCursors.click,
+                    leading: Container(
+                      padding: const EdgeInsets.all(2),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1E3A8A).withOpacity(0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const CircleAvatar(
+                        radius: 20,
+                        backgroundColor: Color(0xFF1E3A8A),
+                        child: Icon(Icons.person_add, color: Colors.white),
+                      ),
+                    ),
+                    title: Text(
+                      _defaultContact!['phone'],
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                    ),
+                    subtitle: Text(_defaultContact!['name']),
+                    trailing: ElevatedButton(
+                      onPressed: () => _navigateToSendMoneyScreen(_defaultContact!),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF1E3A8A),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        elevation: 0,
+                      ),
+                      child: const Text('PAY', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                    ),
+                  ),
+                  const Divider(),
+                ],
+                
+                // Contacts Section
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  child: Text(
+                    query.isEmpty ? 'RECENT PAYMENTS' : 'SEARCH RESULTS',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.grey,
+                      letterSpacing: 1.2,
+                    ),
                   ),
                 ),
-              ),
-            ),
-            
-            // Show default contact when 10-digit number is entered
-            if (_defaultContact != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'New Contact',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
+                
+                if (filteredContacts.isEmpty && query.isNotEmpty && _defaultContact == null)
+                  Padding(
+                    padding: const EdgeInsets.all(40),
+                    child: Column(
+                      children: [
+                        Icon(Icons.search_off, size: 60, color: Colors.grey[200]),
+                        const SizedBox(height: 10),
+                        const Text('No contacts found', style: TextStyle(color: Colors.grey)),
+                      ],
                     ),
-                    const SizedBox(height: 15),
-                    Card(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(15),
-                      ),
-                      elevation: 3,
-                      margin: const EdgeInsets.only(bottom: 15),
-                      child: ListTile(
-                        leading: CircleAvatar(
-                          radius: 25,
+                  )
+                else
+                  ...filteredContacts.map((contact) {
+                    return ListTile(
+                      onTap: () => _navigateToSendMoneyScreen(contact),
+                      mouseCursor: SystemMouseCursors.click,
+                      leading: CircleAvatar(
+                        radius: 22,
+                        backgroundColor: Colors.grey[100],
+                        child: ClipOval(
                           child: ImageCacheService.getCachedImage(
-                            imageUrl: _defaultContact!['avatar'],
+                            imageUrl: contact['avatar'],
                             fit: BoxFit.cover,
+                            width: 44,
+                            height: 44,
                           ),
                         ),
-                        title: Text(_defaultContact!['name']),
-                        subtitle: Text('${_defaultContact!['phone']}\n${_defaultContact!['bank']}'),
-                        trailing: const Icon(Icons.arrow_forward_ios),
-                        onTap: () => _navigateToSendMoneyScreen(_defaultContact!),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-            
-            // Show filtered contacts or recent contacts
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (query.isNotEmpty && _defaultContact == null)
-                    Text(
-                      filteredContacts.isEmpty 
-                          ? 'No contacts found' 
-                          : 'Search Results (${filteredContacts.length})',
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
+                      title: Text(
+                        contact['name'],
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    )
-                  else if (_defaultContact == null)
-                    const Text(
-                      'Recent Payments',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
+                      subtitle: Text(
+                        contact['phone'],
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                  const SizedBox(height: 15),
-                  if (filteredContacts.isNotEmpty && _defaultContact == null)
-                    ListView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: filteredContacts.length,
-                      itemBuilder: (context, index) {
-                        final contact = filteredContacts[index];
-                        return Card(
+                      trailing: TextButton(
+                        onPressed: () => _navigateToSendMoneyScreen(contact),
+                        style: TextButton.styleFrom(
+                          foregroundColor: const Color(0xFF1E3A8A),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(15),
+                            borderRadius: BorderRadius.circular(20),
+                            side: const BorderSide(color: Color(0xFF1E3A8A)),
                           ),
-                          elevation: 3,
-                          margin: const EdgeInsets.only(bottom: 15),
-                          child: ListTile(
-                            leading: CircleAvatar(
-                              radius: 25,
-                              child: ImageCacheService.getCachedImage(
-                                imageUrl: contact['avatar'],
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-                            title: Text(contact['name']),
-                            subtitle: Text('${contact['phone']}\n${contact['bank']}'),
-                            trailing: const Icon(Icons.arrow_forward_ios),
-                            onTap: () => _navigateToSendMoneyScreen(contact),
-                          ),
-                        );
-                      },
-                    )
-                  else if (filteredContacts.isEmpty && query.isNotEmpty && _defaultContact == null)
-                    Center(
-                      child: Column(
-                        children: [
-                          Icon(
-                            Icons.search_off,
-                            size: 50,
-                            color: Colors.grey[400],
-                          ),
-                          const SizedBox(height: 10),
-                          const Text(
-                            'No contacts found',
-                            style: TextStyle(
-                              fontSize: 16,
-                              color: Colors.grey,
-                            ),
-                          ),
-                        ],
+                        ),
+                        child: const Text('PAY', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                       ),
-                    ),
-                  // Show recent contacts when search is empty and no default contact
-                  if (query.isEmpty && _defaultContact == null)
-                    ListView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: _contacts.length,
-                      itemBuilder: (context, index) {
-                        final contact = _contacts[index];
-                        return Card(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(15),
-                          ),
-                          elevation: 3,
-                          margin: const EdgeInsets.only(bottom: 15),
-                          child: ListTile(
-                            leading: CircleAvatar(
-                              radius: 25,
-                              child: ImageCacheService.getCachedImage(
-                                imageUrl: contact['avatar'],
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-                            title: Text(contact['name']),
-                            subtitle: Text('${contact['phone']}\n${contact['bank']}'),
-                            trailing: const Icon(Icons.arrow_forward_ios),
-                            onTap: () => _navigateToSendMoneyScreen(contact),
-                          ),
-                        );
-                      },
-                    ),
-                ],
-              ),
+                    );
+                  }).toList(),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

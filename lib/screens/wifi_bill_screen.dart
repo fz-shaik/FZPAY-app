@@ -1,7 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart'; // Added for better image loading
-import '../services/image_cache_service.dart'; // Import image cache service
-import 'dart:async';
 
 class WifiBillScreen extends StatefulWidget {
   const WifiBillScreen({super.key});
@@ -10,465 +7,438 @@ class WifiBillScreen extends StatefulWidget {
   State<WifiBillScreen> createState() => _WifiBillScreenState();
 }
 
-class _WifiBillScreenState extends State<WifiBillScreen> with TickerProviderStateMixin {
-  final TextEditingController _searchController = TextEditingController();
-  late PageController _pageController;
-  late Timer _timer;
-  int _currentPage = 0;
-  
-  // Sample WiFi plans
-  final List<Map<String, dynamic>> _wifiPlans = [
+class _WifiBillScreenState extends State<WifiBillScreen> {
+  String selectedOperator = 'Airtel Broadband';
+
+  final List<Map<String, String>> operators = [
     {
-      'name': 'Basic Plan',
-      'speed': '50 Mbps',
-      'price': '₹499/month',
-      'validity': '30 days',
+      'name': 'Airtel',
+      'logo': 'https://lh3.googleusercontent.com/aida-public/AB6AXuBkQkmbGXrZT4_aWOAyttg_YxCfWKMJsA36dHpH48V0Af-6zofgeciIpu_XwJBGQqkF8JvRQ-2cUszpvMw7kw5QNuEZhXF0sV-qdi2lD1YPBXnTyYjDeWxydcxLgLCHFkI8Z_x7KZQvma_1oEDeiQvu5paG-T-k-H9-5nhVT899PZ1S69mME-tzGsjlfQzEWPiaDkm-oVMmcNq-9eD-mibNBMzlXLDGQRBBanZ2sS7whB3jMZwY8BwfQAS5ZyKDyLjKjlmZ9s6eAL0',
+      'color': '#E11D48'
     },
     {
-      'name': 'Standard Plan',
-      'speed': '100 Mbps',
-      'price': '₹799/month',
-      'validity': '30 days',
+      'name': 'JioFiber',
+      'logo': 'https://lh3.googleusercontent.com/aida-public/AB6AXuCyXgYXbTkcqu8UlBiGJGCbr25ms5Gat00-3HP3n2-u1p5nS1jS9BBZGrX5KwhAzdZ5QhDiEL_xESPvi35aWoh01UTnCGMnu9_UILwe4rC9p-gaZBurqGI2UsfgB8bqTG7FlvzoI9qPFNxYwuG_DvhuXkDs7jelS86sO2kKzlLpgBIbtyELdjK_GVaSrRFaQMuZh7YwteQKQSnP7fCDplLcu9UutT9etIUjNfBDFbcBr6ghuW8hgYNOKpbTok308JexKsDaxDAbhFY',
+      'color': '#1D4ED8'
     },
     {
-      'name': 'Premium Plan',
-      'speed': '150 Mbps',
-      'price': '₹1299/month',
-      'validity': '30 days',
+      'name': 'ACT',
+      'logo': 'https://lh3.googleusercontent.com/aida-public/AB6AXuDybX5MY0sltQX2eX1r6bXjbPjmwqTWa3Darmh449-XguM9mYFF0fyeies_c9_6U9LmR7C1gepzaLqGtjPPIJ_t1UKY1k_UkfDqg9uoRq_dJ5dQ_SoQIMTtkzAWX_79E5i9XCqYgxdz39PkH9Sx_qeKPXlEz19PehsB9rcYMlr7F6OrTRuw8Lx96lB6NKhIMb8-65H0DIJ69ZUk4nueFBnfW4R4I1wvgwUoDSgRD3ziZd5D3DMm_Qxz4rVJluXkXnLYWT1Z-m6egbg',
+      'color': '#EA580C'
     },
     {
-      'name': 'Ultra Plan',
-      'speed': '200 Mbps',
-      'price': '₹1999/month',
-      'validity': '30 days',
-    },
-    {
-      'name': 'Business Plan',
-      'speed': '300 Mbps',
-      'price': '₹2999/month',
-      'validity': '30 days',
-    },
-  ];
-  
-  // Sample subscriptions with updated images
-  final List<Map<String, dynamic>> _subscriptions = [
-    {
-      'name': 'Amazon Prime',
-      'price': '₹179/month',
-      'image': 'https://cdn.mos.cms.futurecdn.net/YbwnF4BBRuuffzRduKZNNW-1104-80.jpg',
-    },
-    {
-      'name': 'Hotstar Premium',
-      'price': '₹1299/year',
-      'image': 'https://static.toiimg.com/photo/msid-100468142/100468142.jpg',
-    },
-    {
-      'name': 'Netflix',
-      'price': '₹649/month',
-      'image': 'https://www.menosfios.com/wp-content/uploads/2023/03/Netflix-ok.jpg',
-    },
-    {
-      'name': 'Sony',
-      'price': '₹999/year',
-      'image': 'https://www.sonypicturesnetworksdistribution.com/wp-content/uploads/2023/04/For-Subhadip-Bhattacharyya-Blog-Article.jpg',
-    },
-  ];
-  
-  // Sample sponsors
-  final List<String> _sponsors = [
-    'Jio',
-    'Airtel',
-    'Hathway',
-    'ACT Fibernet',
-  ];
-  
-  // Auto-swiping ads
-  final List<Map<String, dynamic>> _ads = [
-    {
-      'title': 'Amazon Prime',
-      'description': 'Enjoy exclusive benefits with Amazon Prime',
-      'image': 'https://cdn.mos.cms.futurecdn.net/YbwnF4BBRuuffzRduKZNNW-1104-80.jpg',
-    },
-    {
-      'title': 'Hotstar Premium',
-      'description': 'Watch premium content with Hotstar',
-      'image': 'https://static.toiimg.com/photo/msid-100468142/100468142.jpg',
-    },
-    {
-      'title': 'Netflix',
-      'description': 'Unlimited entertainment with Netflix',
-      'image': 'https://www.menosfios.com/wp-content/uploads/2023/03/Netflix-ok.jpg',
-    },
-    {
-      'title': 'Sony',
-      'description': 'Premium entertainment with Sony',
-      'image': 'https://www.sonypicturesnetworksdistribution.com/wp-content/uploads/2023/04/For-Subhadip-Bhattacharyya-Blog-Article.jpg',
+      'name': 'BSNL',
+      'logo': 'https://lh3.googleusercontent.com/aida-public/AB6AXuASAn4dLnYUEKYahdk9mMric0M2Nn0-7nOPyKpwmr372xVJO9U__qtGVrcpOthEr-F4WPUpnFb1o_zhuKvm9UT47OpKFIAh-BNyIBMxF94hJ2o61_hiBolYKohwi7MQcL2RYocU8H0fg-XPIK4JzYQdhcZ8ZrGeUZ8rCNRBfy2tfxyLaaGflJsOWmFOlr6d3JGlqYaVCrqOl9NXc79F2FERQsgjJaWP5DHVcQ6P2tj6MZ6QcqFnmbZ1AfiqIhcZzwf-XxKnFM9WEcA',
+      'color': '#3B82F6'
     },
   ];
 
-  @override
-  void initState() {
-    super.initState();
-    _pageController = PageController(initialPage: 0, viewportFraction: 0.85);
-    
-    // Preload ad images for better performance
-    final adImages = _ads.map((ad) => ad['image'] as String).toList();
-    ImageCacheService.preloadImages(adImages);
-    
-    // Auto-swipe every 3 seconds
-    _timer = Timer.periodic(const Duration(seconds: 3), (Timer timer) {
-      if (_currentPage < _ads.length - 1) {
-        _currentPage++;
-      } else {
-        _currentPage = 0;
-      }
-      
-      _pageController.animateToPage(
-        _currentPage,
-        duration: const Duration(milliseconds: 350),
-        curve: Curves.easeIn,
-      );
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer.cancel();
-    _pageController.dispose();
-    super.dispose();
-  }
+  final List<Map<String, String>> trendingWiFi = [
+    {
+      'title': '1 Gbps Fiber Connection',
+      'subtitle': 'Upgrade for seamless 4K streaming',
+      'image': 'assets/images/wifi_offer_1.jpg',
+      'isAsset': 'true'
+    },
+    {
+      'title': 'Netflix + Hotstar Bundle',
+      'subtitle': 'Free with select WiFi plans',
+      'image': 'assets/images/wifi_2.jpg',
+      'isAsset': 'true'
+    },
+    {
+      'title': 'Turbo Speed Boost',
+      'subtitle': 'Add 100Mbps to your existing plan',
+      'image': 'assets/images/wifi_offer_2.jpg',
+      'isAsset': 'true'
+    },
+  ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text('WiFi Bill Payment'),
-        backgroundColor: const Color(0xFF1E3A8A),
-        foregroundColor: Colors.white,
+        backgroundColor: const Color(0xFF00009C),
+        elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.of(context).pop(),
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          onPressed: () => Navigator.pop(context),
         ),
+        title: Text(
+          'Broadband / Landline',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.help_outline, color: Colors.white),
+            onPressed: () {},
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Search section
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: TextField(
-                controller: _searchController,
-                decoration: const InputDecoration(
-                  hintText: 'Search WiFi provider',
-                  prefixIcon: Icon(Icons.search),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(10)),
-                  ),
-                ),
-              ),
-            ),
-            
-            // Auto-swiping ads
-            SizedBox(
-              height: 200,
-              child: PageView.builder(
-                controller: _pageController,
-                itemCount: _ads.length,
-                itemBuilder: (context, index) {
-                  final ad = _ads[index];
-                  return Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Card(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(15),
-                      ),
-                      elevation: 5,
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(15),
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            CachedNetworkImage(
-                              imageUrl: ad['image'],
-                              fit: BoxFit.cover,
-                              placeholder: (context, url) => const Center(child: CircularProgressIndicator()),
-                              errorWidget: (context, url, error) => const Center(child: Icon(Icons.error)),
-                            ),
-                            Container(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [
-                                    Colors.transparent,
-                                    Colors.black.withValues(alpha: 0.7),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            Positioned(
-                              bottom: 20,
-                              left: 20,
-                              right: 20,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    ad['title'],
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 5),
-                                  Text(
-                                    ad['description'],
-                                    style: const TextStyle(
-                                      color: Colors.white70,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-            
-            const SizedBox(height: 30),
-            
-            // WiFi plans
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'WiFi Plans',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 15),
-                  ListView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: _wifiPlans.length,
-                    itemBuilder: (context, index) {
-                      final plan = _wifiPlans[index];
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 15),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(10),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.grey.withValues(alpha: 0.1),
-                              blurRadius: 5,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: ListTile(
-                          title: Text(
-                            plan['name'],
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          subtitle: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                plan['speed'],
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey,
-                                ),
-                              ),
-                              Text(
-                                plan['validity'],
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey,
-                                ),
-                              ),
-                            ],
-                          ),
-                          trailing: Text(
-                            plan['price'],
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF1E3A8A),
-                            ),
-                          ),
-                          onTap: () {
-                            // Implement plan selection functionality
-                          },
-                        ),
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ),
-            
-            const SizedBox(height: 30),
-            
-            // Subscriptions with images
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Popular Subscriptions',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 15),
-                  GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 15,
-                      mainAxisSpacing: 15,
-                      childAspectRatio: 1.5, // Increased aspect ratio to accommodate images
-                    ),
-                    itemCount: _subscriptions.length,
-                    itemBuilder: (context, index) {
-                      final subscription = _subscriptions[index];
-                      return Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(10),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.grey.withValues(alpha: 0.1),
-                              blurRadius: 5,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            // Subscription image
-                            Container(
-                              width: 60,
-                              height: 40,
-                              margin: const EdgeInsets.only(bottom: 8),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(color: Colors.grey[300]!),
-                              ),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(8),
-                                child: CachedNetworkImage(
-                                  imageUrl: subscription['image'],
-                                  fit: BoxFit.contain,
-                                  placeholder: (context, url) => const Center(
-                                    child: SizedBox(
-                                      width: 20,
-                                      height: 20,
-                                      child: CircularProgressIndicator(),
-                                    ),
-                                  ),
-                                  errorWidget: (context, url, error) => const Icon(Icons.error, size: 20),
-                                ),
-                              ),
-                            ),
-                            Text(
-                              subscription['name'],
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                              ),
-                              textAlign: TextAlign.center,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            Text(
-                              subscription['price'],
-                              style: const TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF1E3A8A),
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ),
-            
-            const SizedBox(height: 30),
-            
-            // Sponsors
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Our Partners',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 15),
-                  SizedBox(
-                    height: 60,
-                    child: ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: _sponsors.length,
-                      itemBuilder: (context, index) {
-                        return Container(
-                          margin: const EdgeInsets.only(right: 20),
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(30),
-                            border: Border.all(
-                              color: Colors.grey.withOpacity(0.5),
-                            ),
-                          ),
-                          child: Center(
-                            child: Text(
-                              _sponsors[index],
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF1E3A8A),
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            
-            const SizedBox(height: 30),
+            _buildTrendingSection(),
+            _buildPopularOperatorsSection(),
+            _buildBillingForm(),
+            _buildRecentPaymentsSection(),
+            const SizedBox(height: 32),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildTrendingSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
+          child: Text(
+            'Trending WiFi Streams',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF0F172A),
+            ),
+          ),
+        ),
+        SizedBox(
+          height: 160,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            itemCount: trendingWiFi.length,
+            itemBuilder: (context, index) {
+              final item = trendingWiFi[index];
+              return Container(
+                width: MediaQuery.of(context).size.width * 0.8,
+                margin: const EdgeInsets.only(right: 12),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  image: DecorationImage(
+                    image: item['isAsset'] == 'true'
+                        ? AssetImage(item['image']!) as ImageProvider
+                        : NetworkImage(item['image']!),
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.transparent,
+                        Colors.black.withOpacity(0.8),
+                      ],
+                    ),
+                  ),
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item['title']!,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        item['subtitle']!,
+                        style: TextStyle(
+                          color: Colors.white.withOpacity(0.9),
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPopularOperatorsSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Popular Operators',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF0F172A),
+                ),
+              ),
+              TextButton(
+                onPressed: () {},
+                child: Text(
+                  'View All',
+                  style: TextStyle(
+                    color: Color(0xFF00009C),
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: operators.map((op) {
+              return Column(
+                children: [
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      color: Color(int.parse(op['color']!.replaceFirst('#', '0xFF'))),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.grey[200]!),
+                    ),
+                    padding: const EdgeInsets.all(12),
+                    child: Image.network(
+                      op['logo']!,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    op['name']!,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              );
+            }).toList(),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildBillingForm() {
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Enter Billing Details',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF0F172A),
+            ),
+          ),
+          const SizedBox(height: 16),
+          _buildFieldLabel('Select Operator'),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.grey[300]!),
+            ),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                value: selectedOperator,
+                isExpanded: true,
+                icon: const Icon(Icons.expand_more),
+                items: [
+                  'Airtel Broadband',
+                  'JioFiber',
+                  'ACT Fibernet',
+                  'BSNL Broadband'
+                ].map((String value) {
+                  return DropdownMenuItem<String>(
+                    value: value,
+                    child: Text(value),
+                  );
+                }).toList(),
+                onChanged: (newValue) {
+                  setState(() => selectedOperator = newValue!);
+                },
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          _buildFieldLabel('Subscriber ID / Fixed Line Number'),
+          TextField(
+            decoration: InputDecoration(
+              hintText: 'e.g. 0112345678',
+              hintStyle: TextStyle(color: Colors.grey[400]),
+              filled: true,
+              fillColor: Colors.white,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: Colors.grey[300]!),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: Colors.grey[300]!),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Please enter your 10 digit ID with area code',
+            style: TextStyle(fontSize: 11, color: Colors.grey),
+          ),
+          const SizedBox(height: 24),
+          SizedBox(
+            width: double.infinity,
+            height: 56,
+            child: ElevatedButton(
+              onPressed: () {},
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF00009C),
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                elevation: 4,
+              ),
+              child: Text(
+                'Fetch Bill',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFieldLabel(String label) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8, left: 4),
+      child: Text(
+        label,
+        style: const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          color: Color(0xFF64748B),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRecentPaymentsSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          child: Text(
+            'Recent Payments',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF0F172A),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF8FAFC),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.grey[200]!),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF00009C).withOpacity(0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.wifi, color: Color(0xFF00009C)),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Airtel Broadband',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                      ),
+                      Text(
+                        'ID: 1029384756 • Paid on 12 Oct',
+                        style: TextStyle(
+                          color: Colors.grey[500],
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    const Text(
+                      '₹999',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () {},
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: Text(
+                        'REPAY',
+                        style: TextStyle(
+                          color: Color(0xFF00009C),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

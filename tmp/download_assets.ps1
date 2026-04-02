@@ -1,0 +1,24 @@
+$baseDir = "c:\appfz\assets\images\myntra"
+$urls = @{
+    'hero.jpg' = 'https://lh3.googleusercontent.com/aida-public/AB6AXuARlAU6jrcAUbJeDMwS5A4_p8DkvKFqPk1Cb6LNHJzEyM1-6OlB2NSVneeFAHQ7GKKm1xOLjETYgwO5-NA0iGgG9Vud7JnfthE_IuGQ83IlZPgqrcsi7KIaMbO5nOmNUZdW7wnpGIeDt6f72bGyrqQt2ujOP5hPwfq6wwkgEojpMP_v2aePaS883hSkeYekQojBMgMNgXlv5sB6h2UwVTK2KFLbILAP_Dy87DnHBTwkyA8bKS4_ZK8EncRbfOn0KN4XCau3Od3hzy0'
+    'brand_armani.jpg' = 'https://lh3.googleusercontent.com/aida-public/AB6AXuC6YzsJzSzv0V7qlkfZ6uugCeY6f8oj-5V_8QRv0yBVQHTAPrhGR-SGPaMO0tqQNqN5bs38IrAYOCaQyrX5rCZaiYlf2S7KCwix97oxBiL6F_A720soG5vLykQCMsZiJvVMEQ9ugot9-rEmeMnV-KD17HMYJqkSG-mBfS7OTnHXuI_jBiZZFNlJZ8tgypBiI5HPFgd8gwR9LNzu97N1rdbjxQ2Rda3sBojkSSSyfl6pkMPHvbnrfgoj3PuqlpaOntVbfC4t6mH3Y0Q'
+    'brand_ralph.jpg' = 'https://lh3.googleusercontent.com/aida-public/AB6AXuBmo20kcjyEsbpW82wOCVZ3NxzyV5WwEcCVZWymCEdDOnSU84l1lPlR0qA47RDBOw-0w-oQynGlfvQIxSlN3XFhJK1HBzB4BO0UsG3OGEz8VF2EE6tKJDOA_lhdjuNpECvKP3lmd_YBzbl-okn0rk9-Mpw0Osfu8ZqUkbYyc3pZxhdhPMPt5um9HHJ9SLCFmFA8sty_r4dTbKi4NoKEgSq69NAdFMgLg9q-LH9NeJ9NWiyQCN_g3rSJXG2aMdx8eM6wteyVn4fPu7s'
+    'curated_hm.jpg' = 'https://lh3.googleusercontent.com/aida-public/AB6AXuD9ETrAQlUHBb77BA64kitBqij2B_OrtGWGqFdIdStzXFuvKqUyrEVFtffDJxL1ja_UGpUuN_mjQ3t066jgyo4VZqbOb_j4jal6tt13Pl18LSQuEM_ix12eCbSLKFLCpI0XvtE6ho75GJP4QWIcAJv09426wTkLsPXxm7SvEJqflS-zzIsMhEYf2HBiro9LfOSYkH55a0dVQ5AOeIdeK6mW6Ujl5U8CzjpO6XdqwA5NPokdAKktq7rSNYaLJfxLNXW33uGUgBRn0uc'
+    'curated_massimo.jpg' = 'https://lh3.googleusercontent.com/aida-public/AB6AXuCKkntXG60eMX1ONJ8OSaj-gdefPwkYZIEFoSBmTJF2XtRtiVu3_XQtPIA0qrYVn7McBr-9m9HGLSrLqkeMurR_zNvGT0_c297KHXusPrQbNao5SyMoSRghG8J-TfpfxjSw3X3LxBtJ0XvsrV6Lqa97W49lPDScbPpr1YETBl4bF3y6bpJ3ESJnv6VKGhPTTbEV5FIXD-K-cFZHKkB7yYsGL5FJrWGpRcE9tzT8u0_eXtTzfLhbQdpkXE416x47EMFL7g_HkNWDIrM'
+    'curated_coach.jpg' = 'https://lh3.googleusercontent.com/aida-public/AB6AXuDNzElwjoY_f5H7EVaafmO96dXQwz3_ggfX9zVY9f6r1-2p0waksLeC4U4WlyYghoT_n68_s22sz27Oc0S_xwMJAjadY5cEZndtQWxpzBGfgFDRwmH_NfOAn6SSu6A5vRX76aSTUhQlOkR6b2N1I-sp4KB-UkEkxunUzOD9jHfwCxnBmP8EcR6Fuum2tnuxIZd7brb4EHGu8RbqshgKL4HQb6zCiN59eFqKBO0lgOqHLEXa8txhl6Z7jg0CnsERXaQHoipVVcaNBEU'
+    'curated_zara.jpg' = 'https://lh3.googleusercontent.com/aida-public/AB6AXuCQ34Zd3k1raiKwPoOIn2KwTp0H1otFXgAYF3ZRd-9IQoO-LzEMZCdzEg4YP5T8Rpmeo6N5EZA_0FddWX-7cRVWq67Rh0bA4Uf96xKNhU7cyvSgQKHCdkekQVyp-FjzGIt4IFmOoR5tFpyvdNpTezfWUWvuZtLv8Fb7Pin7eavBhXB877c8gtaH5_hB3zAd0ks85pE6QiDztxVLic-jJHgvDMG3h5KNpo9NrqhfQ1KQAwUW6cI8oNX-i9EecN3kluQNVpkAcavol_A'
+    'arrival_mango.jpg' = 'https://lh3.googleusercontent.com/aida-public/AB6AXuDxjOFQToyyS0S0lpxfoAOKurx45tsBfrZmIaTdPGitju7UUm8li9yc45VENf0qfHFsEpAGInMHR5r6Ty2w_Zf6Yh0yt8BzmL0NeFH6upIep7jSty2cA6oYr2p-CTFdY37v3TtZwmK-ZBmzSpaa4App8Zk9To7YsRz7xVEMgJvWxBdL9ojnk6pdIgfAvKu-tG5pSQ5Ybmvt1bVQCPzU0YdAz9gqi3SBcKMAnDWVvEsv8phcJKo5h_oXZlv92gDeWHJsj32LI_HRBpA'
+    'arrival_uniqlo.jpg' = 'https://lh3.googleusercontent.com/aida-public/AB6AXuD1Yud7YB9AMLGNYi-7hXPTDPGOfgjba0QhAeqFLS5-jbJJQpq2SFhITuTJfT6HFUXmKFDrZlvn4-NVZqTn-5NcPeNUVs-CAWayvbBzKJ7SwFwx3lzRl7-oJMX6eisKRRzyBoUcnMqQM4vyz6RTC5aimAVh9gfKwa7Or_O4FF1Au0iUaOCbm1KctPtxvxjWphF5qR6JeBz7dooCCuPUjwDsPRBY9P9iJJsOAUs0dTIUt_3Qb8rcxIW6IL-I052iAw5bb0c5aZHPbx8'
+    'arrival_mejuri.jpg' = 'https://lh3.googleusercontent.com/aida-public/AB6AXuA4q8zsBchVEL8rtYzQ6ZgI93GENFHLYWkxYI2VugF5yEpXkONJNQbNFB-uH3ZspEU-bOc1OpMHLcjclVpmCKHaaLEFJDvdI3qkOy-ERpXyXTsZUaF5X3L12DM5_u5xlxQM0-drGItrlmOXz7dYW244wNr9gtDRDZ_JaA5xajYuY29AmkFYHomrd0Rkv_D92ihgdHRZ84W6H-5KXV1MzqqrTl4ebOAr3o3dPA8FaCGDrjN4mAhdX4ADUOfLYSetqrugSZr5R24i3GU'
+    'arrival_steve.jpg' = 'https://lh3.googleusercontent.com/aida-public/AB6AXuCPCy4Jdl1bxCW-VC2P6ui5Z-r9CDQpwCdR8HYhas-LSA48RJXjvScc5m8y39Mnb0OtLRBFFhcxWVsGKXJBRX21KZiWiOGyU8egxBXoAHSw8gXhg4mYnD4kfo5iZzS8ujOFtck3DKPN5tPsUbc8O0ePF4-D0EZmvfMeKttZ0fsAYYY7wvYbH2lqMaSNbkl8LuOtQQSZFSPAboaPEpqzALzUEJLQeoJzU06wF2QrpLnTC7qc9IeFauDz6TM-VNzYTQZ1d_rBTzzbvfk'
+}
+
+if (-not (Test-Path $baseDir)) {
+    New-Item -ItemType Directory -Force $baseDir
+}
+
+foreach ($name in $urls.Keys) {
+    echo "Downloading $name..."
+    $target = Join-Path $baseDir $name
+    Invoke-WebRequest -Uri $urls[$name] -OutFile $target
+}

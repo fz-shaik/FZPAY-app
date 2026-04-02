@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'bank_selection_screen.dart';
+import 'home_screen.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
@@ -53,7 +53,7 @@ class _AuthScreenState extends State<AuthScreen> {
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
-        builder: (context) => BankSelectionScreen(
+        builder: (context) => HomeScreen(
           userName: _isLogin ? 'User' : _nameController.text,
           userPhone: _phoneController.text.isEmpty ? '+91 9876543210' : _phoneController.text,
         ),

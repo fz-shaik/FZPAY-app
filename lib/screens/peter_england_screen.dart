@@ -1,453 +1,580 @@
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-import '../services/image_cache_service.dart';
 
-class PeterEnglandScreen extends StatefulWidget {
+class PeterEnglandScreen extends StatelessWidget {
   const PeterEnglandScreen({super.key});
-
-  @override
-  State<PeterEnglandScreen> createState() => _PeterEnglandScreenState();
-}
-
-class _PeterEnglandScreenState extends State<PeterEnglandScreen> {
-  String _selectedTag = 'All';
-  
-  // Tags for filtering
-  final List<String> _tags = [
-    'All',
-    'Men',
-    'Women',
-    'Kids',
-    'Formals',
-    'Casuals',
-    'Party',
-  ];
-  
-  // Sample collections with better clothing images
-  final List<Map<String, dynamic>> _collections = [
-    {
-      'name': 'Men\'s Formal Shirt',
-      'price': '₹1,299',
-      'originalPrice': '₹1,999',
-      'discount': '35% off',
-      'image': 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1325&q=80',
-    },
-    {
-      'name': 'Women\'s Party Dress',
-      'price': '₹2,499',
-      'originalPrice': '₹3,999',
-      'discount': '38% off',
-      'image': 'https://cdn.shopify.com/s/files/1/0049/3649/9315/files/koskii-lavender-glitter-net-designer-gown-gnrm0040890_lavender_1_7_large.jpg?v=1733834885',
-    },
-    {
-      'name': 'Kids Casual T-Shirt',
-      'price': '₹599',
-      'originalPrice': '₹899',
-      'discount': '33% off',
-      'image': 'https://tiimg.tistatic.com/fp/1/007/733/kids-casual-wear-round-neck-shorts-sleeves-comfortable-fancy-t-shirt-jeans-486.jpg',
-    },
-    {
-      'name': 'Men\'s Casual Pants',
-      'price': '₹1,599',
-      'originalPrice': '₹2,299',
-      'discount': '30% off',
-      'image': 'https://thecollectionindia.com/cdn/shop/collections/8901256588547-0_6.jpg?v=1716479118',
-    },
-    {
-      'name': 'Women\'s Formal Blazer',
-      'price': '₹3,299',
-      'originalPrice': '₹4,999',
-      'discount': '34% off',
-      'image': 'https://www.intermod.in/cdn/shop/products/shawl_collar_2_1000x.jpg?v=1551442804',
-    },
-    {
-      'name': 'Kids Party Wear',
-      'price': '₹1,299',
-      'originalPrice': '₹1,799',
-      'discount': '28% off',
-      'image': 'https://5.imimg.com/data5/SELLER/Default/2024/11/467671665/OG/KA/SJ/88362639/kids-party-wear.jpg',
-    },
-    {
-      'name': 'Men\'s Formal Pants',
-      'price': '₹1,999',
-      'originalPrice': '₹2,999',
-      'discount': '33% off',
-      'image': 'https://images.meesho.com/images/products/142481028/0hhnj_512.webp?width=512',
-    },
-    {
-      'name': 'Women\'s Casual Dress',
-      'price': '₹1,799',
-      'originalPrice': '₹2,499',
-      'discount': '28% off',
-      'image': 'https://images.unsplash.com/photo-1525507119028-ed4c629a60a3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1325&q=80',
-    },
-    {
-      'name': 'Kids Formal T-Shirt',
-      'price': '₹799',
-      'originalPrice': '₹1,199',
-      'discount': '33% off',
-      'image': 'https://qikink.com/wp-content/uploads/2024/10/Mesh-kids-t-shit-qikink-sportswear.png',
-    },
-    {
-      'name': 'Men\'s Party Wear',
-      'price': '₹2,999',
-      'originalPrice': '₹3,999',
-      'discount': '25% off',
-      'image': 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1325&q=80',
-    },
-    {
-      'name': 'Women\'s Evening Gown',
-      'price': '₹4,999',
-      'originalPrice': '₹6,999',
-      'discount': '29% off',
-      'image': 'https://nilormy.com/cdn/shop/files/photo_2024-08-01_18-46-09.jpg?v=1722518441',
-    },
-    {
-      'name': 'Kids Casual Shorts',
-      'price': '₹499',
-      'originalPrice': '₹699',
-      'discount': '29% off',
-      'image': 'https://assets.myntassets.com/dpr_1.5,q_30,w_400,c_limit,fl_progressive/assets/images/35795179/2025/8/2/5233f0e3-fe02-4d36-b4db-2d328f8cf2561754141252740-US-Polo-Assn-Kids-Boys-Regular-Fit-Cotton-Cargo-Shorts-13517-1.jpg',
-    },
-  ];
-  
-  // Sample offers
-  final List<Map<String, dynamic>> _offers = [
-    {
-      'title': 'Buy 2 Get 1 Free',
-      'description': 'On all formal wear',
-    },
-    {
-      'title': 'Flat 40% Off',
-      'description': 'On party collection',
-    },
-    {
-      'title': 'Free Shipping',
-      'description': 'On orders above ₹999',
-    },
-    {
-      'title': 'Exchange Offer',
-      'description': 'Get up to ₹500 off on exchange',
-    },
-    {
-      'title': 'Season Sale',
-      'description': 'Up to 50% off on selected items',
-    },
-  ];
-
-  @override
-  void initState() {
-    super.initState();
-    // Preload images for better performance
-    final collectionImages = _collections.map((collection) => collection['image'] as String).toList();
-    ImageCacheService.preloadImages(collectionImages);
-  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Peter England'),
-        backgroundColor: const Color(0xFF1E3A8A),
-        foregroundColor: Colors.white,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.search),
-            onPressed: () {
-              // Implement search functionality
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.shopping_cart),
-            onPressed: () {
-              // Implement cart functionality
-            },
-          ),
-        ],
-      ),
-      body: SingleChildScrollView(
+      backgroundColor: const Color(0xFFF6F6F8),
+      body: SafeArea(
         child: Column(
           children: [
-            // Peter England banner with updated image
             Container(
-              height: 200,
-              child: CachedNetworkImage(
-                imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSifRaKg6qX53v81SV43Tt8K6jkxEUvvQ9c6xps3nMaNgypUayuDpTtH0GLU_8mlcB7dBQ&usqp=CAU',
-                fit: BoxFit.cover,
-                placeholder: (context, url) => Container(
-                  color: const Color(0xFF1E3A8A),
-                  child: const Center(
-                    child: CircularProgressIndicator(
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-                errorWidget: (context, url, error) => Container(
-                  color: const Color(0xFF1E3A8A),
-                  child: const Center(
-                    child: Icon(
-                      Icons.image_not_supported,
-                      color: Colors.white,
-                      size: 50,
-                    ),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF6F6F8).withOpacity(0.9),
+                border: Border(
+                  bottom: BorderSide(
+                    color: Colors.grey.withOpacity(0.2),
+                    width: 1,
                   ),
                 ),
               ),
-            ),
-            
-            const SizedBox(height: 20),
-            
-            // Tags section
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: SizedBox(
-                height: 50,
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: _tags.length,
-                  itemBuilder: (context, index) {
-                    final tag = _tags[index];
-                    return GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          _selectedTag = tag;
-                        });
-                      },
-                      child: Container(
-                        margin: const EdgeInsets.only(right: 10),
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: _selectedTag == tag
-                              ? const Color(0xFF1E3A8A)
-                              : Colors.grey[200],
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Center(
-                          child: Text(
-                            tag,
-                            style: TextStyle(
-                              color: _selectedTag == tag
-                                  ? Colors.white
-                                  : Colors.black,
-                              fontWeight: FontWeight.bold,
-                            ),
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Column(
+                  children: [
+                // Top Row
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  child: Row(
+                    children: [
+                      InkWell(
+                        onTap: () => Navigator.pop(context),
+                        borderRadius: BorderRadius.circular(20),
+                        child: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
                           ),
+                          child: const Icon(Icons.arrow_back, color: Colors.black87),
                         ),
                       ),
-                    );
-                  },
-                ),
-              ),
-            ),
-            
-            const SizedBox(height: 20),
-            
-            // Collections section
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Collections',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 15),
-                  GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 15,
-                      mainAxisSpacing: 15,
-                      childAspectRatio: 0.8,
-                    ),
-                    itemCount: _collections.length,
-                    itemBuilder: (context, index) {
-                      final collection = _collections[index];
-                      return Card(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        elevation: 3,
+                      const SizedBox(width: 8),
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Expanded(
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
-                                ),
-                                child: CachedNetworkImage(
-                                  imageUrl: collection['image'],
-                                  fit: BoxFit.contain,
-                                  placeholder: (context, url) => Container(
-                                    color: Colors.grey[300],
-                                    child: const Center(
-                                      child: CircularProgressIndicator(),
-                                    ),
-                                  ),
-                                  errorWidget: (context, url, error) => Container(
-                                    color: Colors.grey[300],
-                                    child: const Center(
-                                      child: Icon(
-                                        Icons.image_not_supported,
-                                        color: Colors.grey,
-                                      ),
-                                    ),
-                                  ),
-                                ),
+                            const Text(
+                              'Peter England',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black87,
+                                letterSpacing: -0.5,
                               ),
                             ),
-                            Padding(
-                              padding: const EdgeInsets.all(8),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    collection['name'],
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  const SizedBox(height: 5),
-                                  Row(
-                                    children: [
-                                      Text(
-                                        collection['price'],
-                                        style: const TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold,
-                                          color: Color(0xFF1E3A8A),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 5),
-                                      Text(
-                                        collection['originalPrice'],
-                                        style: const TextStyle(
-                                          fontSize: 12,
-                                          color: Colors.grey,
-                                          decoration: TextDecoration.lineThrough,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 5),
-                                  Text(
-                                    collection['discount'],
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      color: Colors.red,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 5),
-                                  Container(
-                                    width: double.infinity,
-                                    height: 30,
-                                    child: ElevatedButton(
-                                      onPressed: () {
-                                        // Implement add to cart functionality
-                                      },
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: const Color(0xFF1E3A8A),
-                                        padding: const EdgeInsets.all(0),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(5),
-                                        ),
-                                      ),
-                                      child: const Text(
-                                        'Add to Cart',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                            const Text(
+                              'FZPAY Official Store',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF00009C),
                               ),
                             ),
                           ],
                         ),
-                      );
-                    },
+                      ),
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: Colors.grey[200],
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(Icons.favorite, color: Colors.black87, size: 20),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: Colors.grey[200],
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(Icons.shopping_bag, color: Colors.black87, size: 20),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ),
-            
-            const SizedBox(height: 30),
-            
-            // Offers section
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Special Offers',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+                ),
+                // Search Bar
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Container(
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[200]!.withOpacity(0.8),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.grey[300]!),
+                    ),
+                    child: TextField(
+                      decoration: InputDecoration(
+                        hintText: 'Search shirts, trousers, suits...',
+                        hintStyle: TextStyle(
+                          color: Colors.grey[500],
+                          fontSize: 16,
+                        ),
+                        prefixIcon: Icon(
+                          Icons.search,
+                          color: Colors.grey[500],
+                        ),
+                        border: InputBorder.none,
+                        contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 15),
-                  ListView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: _offers.length,
-                    itemBuilder: (context, index) {
-                      final offer = _offers[index];
-                      return Card(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        elevation: 3,
-                        margin: const EdgeInsets.only(bottom: 10),
-                        child: Padding(
-                          padding: const EdgeInsets.all(15),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                ),
+                // Delivery Row
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.location_on, color: Color(0xFF00009C), size: 20),
+                      const SizedBox(width: 8),
+                      const Expanded(
+                        child: Text.rich(
+                          TextSpan(
+                            text: 'Deliver to: ',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                              color: Colors.black87,
+                            ),
                             children: [
-                              Text(
-                                offer['title'],
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF1E3A8A),
-                                ),
-                              ),
-                              const SizedBox(height: 5),
-                              Text(
-                                offer['description'],
-                                style: const TextStyle(
-                                  fontSize: 14,
+                              TextSpan(
+                                text: 'Connaught Place, New Delhi',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.normal,
+                                  color: Colors.grey,
                                 ),
                               ),
                             ],
                           ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                      );
-                    },
+                      ),
+                      Icon(Icons.chevron_right, color: Colors.grey[400]),
+                    ],
+                  ),
+                ),
+                  ],
+                ),
+              ),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Banner Section
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  color: const Color(0xFF00009C),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: AspectRatio(
+                  aspectRatio: 16 / 9,
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: Image.asset(
+                          'assets/images/peter/banner.jpg',
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                      Positioned.fill(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                Colors.black.withOpacity(0.6),
+                                Colors.transparent,
+                              ],
+                              begin: Alignment.centerLeft,
+                              end: Alignment.centerRight,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        left: 20,
+                        top: 16,
+                        bottom: 16,
+                        right: 80,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.4),
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: const Text(
+                                'NEW ARRIVAL',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 1.5,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            const Text(
+                                'The Royal Wedding Collection',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.bold,
+                                  height: 1.1,
+                                ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            const SizedBox(height: 4),
+                            const SizedBox(height: 12),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 16, vertical: 8),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(8),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.1),
+                                    blurRadius: 10,
+                                  )
+                                ],
+                              ),
+                              child: const Text(
+                                'Shop Now',
+                                style: TextStyle(
+                                  color: Color(0xFF00009C),
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+            // Shop by Category
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
+              child: const Text(
+                'Shop by Category',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black87,
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              height: 100,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                children: [
+                  _buildCategoryItem(Icons.checkroom, 'Shirts'),
+                  const SizedBox(width: 20),
+                  _buildCategoryItem(Icons.vertical_split, 'Trousers'),
+                  const SizedBox(width: 20),
+                  _buildCategoryItem(Icons.man, 'Suits'),
+                  const SizedBox(width: 20),
+                  _buildCategoryItem(Icons.watch, 'Accessories'),
+                  const SizedBox(width: 20),
+                  _buildCategoryItem(Icons.style, 'Jeans'),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 16),
+            // Trending Now
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Trending Now',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black87,
+                    ),
+                  ),
+                  Text(
+                    'View All',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFF00009C),
+                    ),
                   ),
                 ],
               ),
             ),
-            
-            const SizedBox(height: 30),
+            const SizedBox(height: 16),
+            SizedBox(
+              height: 420,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                children: [
+                  _buildTrendingItem(
+                    'Casuals',
+                    'Slim Fit Cotton Shirt',
+                    '₹1,299',
+                    '₹2,199',
+                    'assets/images/peter/trending_1.jpg',
+                  ),
+                  const SizedBox(width: 16),
+                  _buildTrendingItem(
+                    'Elite',
+                    'Elite Formal Trousers',
+                    '₹1,899',
+                    '₹2,999',
+                    'assets/images/peter/trending_2.jpg',
+                  ),
+                  const SizedBox(width: 16),
+                  _buildTrendingItem(
+                    'Elite',
+                    'Navy Blue Slim Blazer',
+                    '₹4,299',
+                    '₹5,999',
+                    'assets/images/peter/banner.jpg',
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            // Instant Credit Section
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF0F172A), Color(0xFF00009C)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                ),
+                child: Stack(
+                  children: [
+                    Positioned(
+                      right: -30,
+                      bottom: -30,
+                      child: Icon(
+                        Icons.payments,
+                        size: 150,
+                        color: Colors.white.withOpacity(0.1),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'FZPAY Instant Credit',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Get up to ₹5,000 credit for your shopping.',
+                            style: TextStyle(
+                              color: Colors.white.withOpacity(0.7),
+                              fontSize: 14,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: const Text(
+                              'Apply Now',
+                              style: TextStyle(
+                                color: Color(0xFF00009C),
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 32),
           ],
         ),
+      ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCategoryItem(IconData icon, String title) {
+    return Column(
+      children: [
+        Container(
+          width: 64,
+          height: 64,
+          decoration: BoxDecoration(
+            color: const Color(0xFF00009C).withOpacity(0.1),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            icon,
+            size: 32,
+            color: const Color(0xFF00009C),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: Colors.black87,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTrendingItem(String category, String title, String price,
+      String oldPrice, String imageUrl) {
+    return SizedBox(
+      width: 176,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            height: 235,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              color: Colors.grey[100],
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: Image.asset(
+                    imageUrl,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.8),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.favorite,
+                      size: 18,
+                      color: Colors.black87,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            category.toUpperCase(),
+            style: const TextStyle(
+              fontSize: 10,
+              color: Colors.grey,
+              letterSpacing: 0.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: Colors.black87,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Text(
+                price,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black87,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                oldPrice,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.grey[400],
+                  decoration: TextDecoration.lineThrough,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            decoration: BoxDecoration(
+              color: const Color(0xFF00009C),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.bolt,
+                  color: Colors.white,
+                  size: 16,
+                ),
+                const SizedBox(width: 4),
+                const Text(
+                  'Buy with FZPAY',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

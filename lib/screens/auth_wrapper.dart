@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'bank_selection_screen.dart';
+import 'home_screen.dart';
 import 'login_screen.dart';
 
 class AuthWrapper extends StatelessWidget {
@@ -25,7 +25,7 @@ class AuthWrapper extends StatelessWidget {
         // Show bank selection screen if user is logged in, otherwise show login screen
         if (snapshot.hasData) {
           final user = snapshot.data;
-          return BankSelectionScreen(
+          return HomeScreen(
             userName: user?.displayName ?? 'User',
             userPhone: '+91 9876543210', // Default phone number
           );
