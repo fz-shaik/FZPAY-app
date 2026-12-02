@@ -19,47 +19,12 @@ The project focuses on creating a smooth user experience, organized payment work
 
 > Update this list to include only the features implemented in your application.
 
----
-
-## 🛠️ Tech Stack
-
-| Technology | Purpose |
-|---|---|
-| Frontend | Add your frontend technology |
-| Backend | Add your backend technology |
-| Database | Add your database |
-| Authentication | Add your authentication method |
-| Tools | Add development tools used |
-
----
-
-## 📸 Screenshots
-
-Add screenshots of your application in the `screenshots` folder.
-
-```text
-FZ-PAY/
-├── screenshots/
-│   ├── home.png
-│   ├── login.png
-│   └── transactions.png
-├── src/
-├── README.md
-└── ...
-```
-
-Example:
-
-```markdown
-![FZ PAY Home Screen](screenshots/home.png)
-```
 
 ---
 
 ## 🚀 Getting Started
 
 Follow these steps to run the project locally.
-
 ### 1. Clone the Repository
 
 ```bash
@@ -112,17 +77,6 @@ If the application uses simulated payments, clearly identify them as **demo tran
 
 ---
 
-## 👨‍💻 Developer
-
-**Shaik Mohammed Fayaz**
-
-Computer Science Engineering Student | Java Full Stack Developer
-
-- GitHub: [fz-shaik](https://github.com/fz-shaik)
-- Portfolio: [My Portfolio](https://fz-shaik.github.io/My_Portfolio/)
-- LinkedIn: [Connect with me](https://www.linkedin.com/in/shaik-mohammed-fayaz-4448672b3/)
-
----
 
 ## ⭐ Support
 
